@@ -1,0 +1,39 @@
+name: Build Offline EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies and build web app
+        run: |
+          npm install --legacy-peer-deps
+          npx vite build
+
+      - name: Package into standalone EXE
+        run: |
+          npm pkg set name="budjet"
+          npm pkg set main="electron.cjs"
+          npm pkg set description="Offline Budgeting App"
+          npm pkg set author="User"
+          npm install --save-dev electron electron-builder --legacy-peer-deps
+          npx electron-builder --win portable --config.productName="Budjet" --config.win.icon="icon.png" --config.files="dist/**/*" --config.files="electron.cjs" --config.directories.output="release"
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Budjet-EXE
+          path: |
+            release/*.exe
+            !release/win-unpacked/**
