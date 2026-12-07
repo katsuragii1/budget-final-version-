@@ -16,13 +16,16 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Install dependencies and build web app
+      - name: Install dependencies, build web app, and package EXE
+        shell: bash
         run: |
+          APP_DIR=$(dirname "$(find . -maxdepth 3 -name "package.json" | head -n 1)")
+          echo "Found app inside: $APP_DIR"
+          [ -f electron.cjs ] && cp -n electron.cjs "$APP_DIR/" || true
+          [ -f icon.png ] && cp -n icon.png "$APP_DIR/" || true
+          cd "$APP_DIR"
           npm install --legacy-peer-deps
           npx vite build
-
-      - name: Package into standalone EXE
-        run: |
           npm pkg set name="budjet"
           npm pkg set main="electron.cjs"
           npm pkg set description="Offline Budgeting App"
@@ -35,5 +38,5 @@ jobs:
         with:
           name: Budjet-EXE
           path: |
-            release/*.exe
-            !release/win-unpacked/**
+            **/release/*.exe
+            !**/release/win-unpacked/**
