@@ -129,8 +129,7 @@ jobs:
           npm pkg set description="Offline Budgeting App"
           npm pkg set author="User"
           npm install --save-dev electron electron-builder --legacy-peer-deps
-          npx electron-builder --win portable --config.productName="Budjet" --config.win.icon="icon.png" --config.files="dist/**/*" --config.files="electron.cjs" --config.directories.output="release"
-
+          npx electron-builder --win nsis --config.productName="Budjet" --config.win.icon="icon.png" --config.files="dist/**/*" --config.files="electron.cjs" --config.directories.output="release"
       - name: Upload EXE
         uses: actions/upload-artifact@v4
         with:
